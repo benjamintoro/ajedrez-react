@@ -1,0 +1,234 @@
+/* App.css (Copia todo esto) */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Roboto:wght@400;700&display=swap');
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background-image: url('https://images.unsplash.com/photo-1654457066813-234e82a5e3e0?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Zm9uZG8lMjBkZSUyMHBhbnRhbGxhJTIwZGUlMjBhamVkcmV6fGVufDB8fDB8fHww');
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+
+#root {
+  width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center;
+  background-color: rgba(15, 23, 42, 0.85); backdrop-filter: blur(2px);
+}
+
+.game-container {
+  display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 60px;
+  font-family: 'Roboto', sans-serif;
+}
+
+/* TABLERO */
+.game-board-area { display: flex; flex-direction: column; align-items: center; position: relative; }
+
+h2 {
+  font-family: 'Cinzel', serif; color: #cfd8dc; letter-spacing: 2px;
+  margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.board {
+  display: grid; grid-template-columns: repeat(8, 70px); grid-template-rows: repeat(8, 70px);
+  border: 10px solid #37474f; box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+  position: relative; /* Para el modal */
+}
+
+/* CASILLAS */
+.square {
+  width: 70px; height: 70px; display: flex; justify-content: center; align-items: center;
+  font-size: 50px; cursor: pointer; user-select: none;
+  font-family: 'Segoe UI Symbol', 'Arial Unicode MS', sans-serif; 
+}
+.white-square { background-color: #90a4ae; color: black; }
+.black-square { background-color: #546e7a; color: black; }
+.selected-square { background-color: rgba(64, 196, 255, 0.6) !important; box-shadow: inset 0 0 15px #0288d1; }
+
+/* --- CONTROLES (NUEVO) --- */
+.controls-area {
+  margin-top: 15px; display: flex; gap: 10px;
+}
+.controls-area button {
+  background-color: #37474f; color: #eceff1; border: none; padding: 8px 16px;
+  font-weight: bold; border-radius: 4px; cursor: pointer; transition: 0.2s;
+}
+.controls-area button:hover { background-color: #455a64; }
+.controls-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* --- MODAL DE PROMOCIÓN (NUEVO) --- */
+.promotion-modal {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(30, 30, 30, 0.95); border: 2px solid #fff;
+  padding: 10px; display: flex; gap: 10px; z-index: 200; border-radius: 8px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.8);
+}
+.promotion-modal div {
+  font-size: 50px; cursor: pointer; color: white; width: 60px; height: 60px;
+  display: flex; justify-content: center; align-items: center;
+  border-radius: 5px; transition: 0.2s;
+}
+.promotion-modal div:hover { background-color: #444; }
+
+/* PANELES */
+.right-panel { display: flex; flex-direction: column; justify-content: space-between; height: 620px; } /* Ajusté altura */
+
+.game-info {
+  background-color: #263238; border: 2px solid #37474f; border-radius: 4px;
+  width: 280px; height: 100%; display: flex; flex-direction: column; color: #eceff1;
+}
+.game-info h3 {
+  font-family: 'Cinzel', serif; color: #b0bec5; text-align: center;
+  border-bottom: 1px solid #455a64; padding: 15px 0; margin: 0; background-color: #1c252a;
+}
+.history-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex-grow: 1; }
+.history-list::-webkit-scrollbar { width: 8px; }
+.history-list::-webkit-scrollbar-thumb { background-color: #546e7a; border-radius: 4px; }
+.history-list li { padding: 10px 20px; border-bottom: 1px solid #37474f; color: #cfd8dc; display: flex; }
+.move-number { color: #78909c; margin-right: 15px; font-weight: bold; width: 30px; }
+
+.export-area { padding: 20px; background-color: #1c252a; border-top: 1px solid #455a64; text-align: center;}
+.export-area button {
+  background-color: #546e7a; color: #eceff1; border: none; padding: 15px 30px;
+  font-family: 'Cinzel', serif; font-size: 18px; font-weight: bold;
+  cursor: pointer; border-radius: 8px; transition: background 0.2s;
+}
+.export-area button:hover { background-color: #607d8b; }
+
+/* JAQUE MATE */
+.checkmate-square { background-color: #ff5252 !important; border: 2px solid #d50000; box-shadow: inset 0 0 15px #b71c1c; }
+.flipped-king { display: inline-block; transform: rotate(180deg); transition: transform 0.5s; }
+.checkmate-overlay {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-family: 'Cinzel', serif; font-size: 80px; font-weight: bold; color: white;
+  text-shadow: 0 0 20px #d50000; pointer-events: none; z-index: 100;
+  width: 100%; text-align: center; animation: checkmate-entrance 0.8s both;
+}
+@keyframes checkmate-entrance {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (max-width: 900px) {
+  #root { height: auto; min-height: 100vh; padding: 20px 0; align-items: flex-start; }
+  .game-container { flex-direction: column; gap: 30px; }
+}
+
+/* App.css - AÑADIR AL FINAL */
+
+/* --- BARRA DE ESTADO (Relojes) --- */
+.status-bar {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-family: 'Roboto', sans-serif;
+}
+
+.timer {
+  background-color: #263238;
+  color: #78909c;
+  padding: 8px 15px;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 16px;
+  border: 1px solid #37474f;
+  transition: all 0.3s;
+  min-width: 120px;
+  text-align: center;
+}
+
+/* Reloj Activo (Brilla y cambia de color) */
+.active-timer {
+  background-color: #37474f;
+  color: #eceff1;
+  border-color: #64b5f6;
+  box-shadow: 0 0 10px rgba(100, 181, 246, 0.3);
+  transform: scale(1.05);
+}
+
+/* Ajuste para que quepan 4 botones */
+.controls-area {
+  flex-wrap: wrap; /* En móviles permite saltar de línea */
+  justify-content: center;
+}
+
+/* Botón de Modo CPU destacado */
+.controls-area button {
+  min-width: 100px;
+}
+
+/* App.css - AÑADIR AL FINAL */
+
+/* Ajuste de la barra de estado para incluir capturas */
+.status-bar {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 20px;
+}
+
+.timer-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 48%; /* Ocupa casi la mitad cada uno */
+  padding: 10px;
+  background-color: #263238;
+  border-radius: 6px;
+  border: 1px solid #37474f;
+  transition: all 0.3s;
+}
+
+.active-side {
+  background-color: #37474f;
+  border-color: #64b5f6;
+  box-shadow: 0 0 15px rgba(100, 181, 246, 0.2);
+}
+
+.timer {
+  /* Removemos estilos viejos del timer individual */
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  min-width: auto;
+  font-size: 18px;
+  margin-bottom: 5px;
+  color: #eceff1;
+}
+
+/* --- PIEZAS CAPTURADAS (CEMENTERIO) --- */
+.captured-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  min-height: 25px; /* Altura mínima para que no salte el diseño */
+}
+
+.captured-pieces span {
+  font-size: 20px; /* Piezas más pequeñas que en el tablero */
+  color: #b0bec5; /* Color metálico apagado */
+  font-family: 'Segoe UI Symbol', 'Arial Unicode MS', sans-serif;
+}
+
+/* App.css - AGREGAR AL FINAL */
+
+/* --- ÚLTIMO MOVIMIENTO (Resaltado amarillo suave) --- */
+.last-move-square {
+  background-color: rgba(255, 235, 59, 0.4) !important; /* Amarillo translúcido */
+}
+/* Aseguramos que se vea bien sobre casillas negras y blancas */
+.black-square.last-move-square {
+  background-color: rgba(200, 200, 50, 0.5) !important; 
+}
+
+/* --- BADGE DE PUNTUACIÓN (+3, +1) --- */
+.score-badge {
+  background-color: #455a64;
+  color: #fff;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
+  font-weight: bold;
+}
